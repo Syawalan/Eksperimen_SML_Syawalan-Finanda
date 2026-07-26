@@ -1,0 +1,38 @@
+name: Automate Data Preprocessing
+
+# Trigger action ketika ada push ke branch main
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+      
+    # Setup Python environment sesuai rekomendasi Dicoding
+    - name: Set up Python 3.12.7
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12.7'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pandas scikit-learn numpy
+
+    - name: Run preprocessing script
+      run: |
+        python preprocessing/automate_Syawalan-Finanda.py
+
+    - name: Commit and Push output dataset
+      run: |
+        git config --global user.name 'github-actions[bot]'
+        git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+        git add preprocessing/credit_scoring_preprocessing/credit_scoring_processed.csv
+        git commit -m "Auto-update processed dataset" || echo "No changes to commit"
+        git push
